@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminale - Vecteurs, Droites et Plans de l'Espace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0c1222;
+            --bg-secondary: #111827;
+            --bg-card: #162032;
+            --bg-elevated: #1e2d45;
+            --text-primary: #f0f4f8;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-primary: #06b6d4;
+            --accent-secondary: #0891b2;
+            --accent-glow: rgba(6, 182, 212, 0.3);
+            --accent-warm: #f59e0b;
+            --border-color: #2d3a52;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Source Serif 4', Georgia, serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .bg-mesh {
+            background-image: 
+                radial-gradient(ellipse 70% 50% at 10% 0%, rgba(6, 182, 212, 0.12), transparent),
+                radial-gradient(ellipse 50% 30% at 90% 100%, rgba(245, 158, 11, 0.08), transparent),
+                linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active { color: var(--accent-primary); }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--accent-glow);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .code-editor {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #c9d1d9;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .code-editor:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .output-area {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            color: #7ee787;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .math-block {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--accent-primary);
+            padding: 20px 24px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .tab-btn:hover { color: var(--text-primary); }
+
+        .tab-btn.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .qcm-option {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .qcm-option:hover {
+            border-color: var(--accent-primary);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .qcm-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(6, 182, 212, 0.15);
+        }
+
+        .qcm-option.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .qcm-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transition: width 0.3s ease;
+        }
+
+        .timer-ring {
+            stroke: var(--accent-primary);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-ring.warning { stroke: var(--accent-warm); }
+        .timer-ring.danger { stroke: var(--danger); }
+
+        .theorem-box {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(245, 158, 11, 0.05));
+            border: 1px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .theorem-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .example-box {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .example-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-warm);
+            margin-bottom: 10px;
+        }
+
+        .accordion-header {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .accordion-content.open { max-height: 3000px; }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: floatUp 25s infinite;
+        }
+
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 60px 0;
+        }
+
+        .glow-text { text-shadow: 0 0 40px var(--accent-glow); }
+
+        .katex { font-size: 1.1em; }
+
+        .space-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            max-width: 200px;
+            margin: 20px auto;
+        }
+
+        .space-grid-cell {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .code-editor { font-size: 12px; }
+            .math-block { padding: 12px 16px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen">
+    <div class="floating-particles" id="particles" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-opacity-90 backdrop-blur-lg border-b border-gray-800" style="background: rgba(12, 18, 34, 0.92);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-cyan-700 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21l5-5 5 5M12 16V3m0 0l-3 3m3-3l3 3"/>
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-xl">Terminale - Geometrie dans l'espace</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#cours" class="nav-link">Cours</a>
+                    <a href="#demonstrations" class="nav-link">Demonstrations</a>
+                    <a href="#algorithmes" class="nav-link">Algorithmes</a>
+                    <a href="#qcm" class="nav-link">QCM</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-800" aria-label="Menu mobile">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-800">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#cours" class="block nav-link py-2">Cours</a>
+                <a href="#demonstrations" class="block nav-link py-2">Demonstrations</a>
+                <a href="#algorithmes" class="block nav-link py-2">Algorithmes</a>
+                <a href="#qcm" class="block nav-link py-2">QCM</a>
+                <a href="#contact" class="block nav-link py-2">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-block mb-6 px-4 py-2 rounded-full border border-cyan-500/30 bg-cyan-500/10">
+                <span class="font-display text-cyan-400 text-sm font-medium">Niveau Terminale - Specialite Mathematiques</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight glow-text">
+                Manipulation des vecteurs,<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-amber-400">droites et plans de l'espace</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-400 mb-4 max-w-3xl mx-auto">
+                Maitriser la geometrie vectorielle dans l'espace : reperes, equations, positions relatives et calculs de distances.
+            </p>
+            <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe246annexe1158907pdf-84159.pdf" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition-colors font-display">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                Programme officiel (page 7)
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Contenus et Capacites -->
+        <section id="cours" class="py-16 px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contenus et Capacites attendues</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-12">
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                                Contenus
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Vecteurs de l'espace : somme, produit par un reel</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Vecteurs colineaires, coplanaires</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Base et repere de l'espace</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Coordonnees d'un vecteur et d'un point</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Distance entre deux points</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Droites : representation parametrique</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Plans : equation cartesienne</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Positions relatives</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-amber-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                </svg>
+                                Capacites attendues
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Effectuer des calculs vectoriels</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Caracteriser alignement et parallelisme</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Determiner les coordonnees d'un vecteur somme</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Calculer un produit scalaire</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Determiner une representation parametrique</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Determiner une equation cartesienne de plan</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Etudier les positions relatives</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Calculer des distances</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rappels de cours -->
+                <div class="reveal">
+                    <h2 class="font-display text-3xl font-bold mb-8 text-center">Rappels de cours</h2>
+                    
+                    <div class="flex flex-wrap justify-center gap-2 mb-8 border-b border-gray-700">
+                        <button class="tab-btn active" data-tab="vecteurs">Vecteurs</button>
+                        <button class="tab-btn" data-tab="repere">Repere</button>
+                        <button class="tab-btn" data-tab="scalaire">Produit scalaire</button>
+                        <button class="tab-btn" data-tab="droites">Droites</button>
+                        <button class="tab-btn" data-tab="plans">Plans</button>
+                        <button class="tab-btn" data-tab="positions">Positions relatives</button>
+                    </div>
+
+                    <!-- Tab: Vecteurs -->
+                    <div id="tab-vecteurs" class="tab-content active">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-cyan-400">Vecteurs de l'espace</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Definition</div>
+                                <p>Un <strong>vecteur</strong> de l'espace est defini par trois composantes $(x, y, z)$ dans une base donnee. On note $\vec{u} \begin{pmatrix} x \\ y \\ z \end{pmatrix}$ ou $\vec{u}(x, y, z)$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Operations sur les vecteurs</div>
+                                <p><strong>Somme de deux vecteurs :</strong></p>
+                                <div class="math-block">
+                                    $$\vec{u}\begin{pmatrix} x_1 \\ y_1 \\ z_1 \end{pmatrix} + \vec{v}\begin{pmatrix} x_2 \\ y_2 \\ z_2 \end{pmatrix} = \begin{pmatrix} x_1+x_2 \\ y_1+y_2 \\ z_1+z_2 \end{pmatrix}$$                                 </div>
+                                <p class="mt-4"><strong>Produit par un reel :</strong></p>
+                                <div class="math-block">
+                                    $$\lambda \cdot \vec{u}\begin{pmatrix} x \\ y \\ z \end{pmatrix} = \begin{pmatrix} \lambda x \\ \lambda y \\ \lambda z \end{pmatrix}$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Colinearite et Coplanarite</div>
+                                <p><strong>Vecteurs colineaires :</strong> $\vec{u}$ et $\vec{v}$ sont colineaires si et seulement si il existe $\lambda \in \mathbb{R}$ tel que $\vec{u} = \lambda \vec{v}$.</p>
+                                <p class="mt-3"><strong>Vecteurs coplanaires :</strong> Trois vecteurs $\vec{u}$, $\vec{v}$, $\vec{w}$ sont coplanaires si et seulement si il existe $(a, b, c) \neq (0,0,0)$ tels que $a\vec{u} + b\vec{v} + c\vec{w} = \vec{0}$.</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Soit $\vec{u}\begin{pmatrix} 2 \\ -1 \\ 3 \end{pmatrix}$ et $\vec{v}\begin{pmatrix} 4 \\ -2 \\ 6 \end{pmatrix}$.</p>
+                                <p class="mt-2">On a $\vec{v} = 2\vec{u}$, donc $\vec{u}$ et $\vec{v}$ sont colineaires.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Repere -->
+                    <div id="tab-repere" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-cyan-400">Base et Repere de l'espace</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Base orthonormee</div>
+                                <p>Trois vecteurs non coplanaires $(\vec{i}, \vec{j}, \vec{k})$ forment une <strong>base</strong> de l'espace. Si ces vecteurs sont orthogonaux deux a deux et de norme 1, la base est dite <strong>orthonormee</strong>.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Repere de l'espace</div>
+                                <p>Un <strong>repere</strong> de l'espace est defini par un point $O$ (origine) et une base $(\vec{i}, \vec{j}, \vec{k})$. On le note $(O; \vec{i}, \vec{j}, \vec{k})$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Coordonnees</div>
+                                <p>Dans un repere $(O; \vec{i}, \vec{j}, \vec{k})$ :</p>
+                                <ul class="mt-2 space-y-2">
+                                    <li>Le point $M$ a pour coordonnees $(x, y, z)$ si $\overrightarrow{OM} = x\vec{i} + y\vec{j} + z\vec{k}$</li>
+                                    <li>Le vecteur $\overrightarrow{AB}$ a pour coordonnees $(x_B - x_A, y_B - y_A, z_B - z_A)$</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Distance entre deux points</div>
+                                <p>Dans un repere orthonorme :</p>
+                                <div class="math-block">
+                                    $$AB = \sqrt{(x_B-x_A)^2 + (y_B-y_A)^2 + (z_B-z_A)^2}$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Dans un repere orthonorme, soient $A(1, 2, -1)$ et $B(4, 0, 3)$.</p>
+                                <div class="math-block">
+                                    $$\overrightarrow{AB} = \begin{pmatrix} 4-1 \\ 0-2 \\ 3-(-1) \end{pmatrix} = \begin{pmatrix} 3 \\ -2 \\ 4 \end{pmatrix}$$                                     $$AB = \sqrt{3^2 + (-2)^2 + 4^2} = \sqrt{9+4+16} = \sqrt{29}$$                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Produit scalaire -->
+                    <div id="tab-scalaire" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-cyan-400">Produit scalaire dans l'espace</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Definition</div>
+                                <p>Dans une base orthonormee, le produit scalaire de deux vecteurs est :</p>
+                                <div class="math-block">
+                                    $$\vec{u} \cdot \vec{v} = xx' + yy' + zz' = \|\vec{u}\| \cdot \|\vec{v}\| \cdot \cos(\theta)$$                                 </div>
+                                <p>ou $\theta$ est l'angle entre $\vec{u}$ et $\vec{v}$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Norme d'un vecteur</div>
+                                <div class="math-block">
+                                    $$\|\vec{u}\| = \sqrt{\vec{u} \cdot \vec{u}} = \sqrt{x^2 + y^2 + z^2}$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Orthogonalite</div>
+                                <p>Deux vecteurs sont <strong>orthogonaux</strong> si et seulement si leur produit scalaire est nul :</p>
+                                <div class="math-block">
+                                    $$\vec{u} \perp \vec{v} \iff \vec{u} \cdot \vec{v} = 0$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Proprietes</div>
+                                <ul class="space-y-2">
+                                    <li>$\vec{u} \cdot \vec{v} = \vec{v} \cdot \vec{u}$ (commutativite)</li>
+                                    <li>$\vec{u} \cdot (\vec{v} + \vec{w}) = \vec{u} \cdot \vec{v} + \vec{u} \cdot \vec{w}$ (distributivite)</li>
+                                    <li>$(\lambda\vec{u}) \cdot \vec{v} = \lambda(\vec{u} \cdot \vec{v})$ (homogeneite)</li>
+                                </ul>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Soit $\vec{u}\begin{pmatrix} 1 \\ 2 \\ -1 \end{pmatrix}$ et $\vec{v}\begin{pmatrix} 3 \\ 0 \\ 3 \end{pmatrix}$.</p>
+                                <p class="mt-2">$\vec{u} \cdot \vec{v} = 1 \times 3 + 2 \times 0 + (-1) \times 3 = 3 - 3 = 0$</p>
+                                <p class="mt-2">Donc $\vec{u}$ et $\vec{v}$ sont orthogonaux.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Droites -->
+                    <div id="tab-droites" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-cyan-400">Droites de l'espace</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Representation parametrique</div>
+                                <p>Une droite $\mathcal{D}$ passant par $A(x_A, y_A, z_A)$ et de vecteur directeur $\vec{u}\begin{pmatrix} a \\ b \\ c \end{pmatrix}$ admet pour representation parametrique :</p>
+                                <div class="math-block">
+                                    $$\mathcal{D} : \begin{cases} x = x_A + at \\ y = y_A + bt \\ z = z_A + ct \end{cases}, \quad t \in \mathbb{R}$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Vecteur directeur</div>
+                                <p>Un vecteur directeur d'une droite est un vecteur non nul dont la direction est celle de la droite. Si $(d)$ a pour representation parametrique le systeme ci-dessus, alors $\vec{u}(a, b, c)$ est un vecteur directeur de $(d)$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Alignement</div>
+                                <p>Les points $A$, $B$, $C$ sont alignes si et seulement si $\overrightarrow{AB}$ et $\overrightarrow{AC}$ sont colineaires.</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Droite passant par $A(1, 2, -1)$ de vecteur directeur $\vec{u}\begin{pmatrix} 2 \\ -1 \\ 3 \end{pmatrix}$ :</p>
+                                <div class="math-block">
+                                    $$(d) : \begin{cases} x = 1 + 2t \\ y = 2 - t \\ z = -1 + 3t \end{cases}$$                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Plans -->
+                    <div id="tab-plans" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-cyan-400">Plans de l'espace</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Equation cartesienne</div>
+                                <p>Tout plan $\mathcal{P}$ de l'espace admet une equation cartesienne de la forme :</p>
+                                <div class="math-block">
+                                    $$\mathcal{P} : ax + by + cz + d = 0$$                                 </div>
+                                <p>ou $\vec{n}\begin{pmatrix} a \\ b \\ c \end{pmatrix}$ est un <strong>vecteur normal</strong> au plan.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Vecteur normal</div>
+                                <p>Un vecteur normal a un plan est un vecteur non nul orthogonal a toute direction du plan. Si $\mathcal{P} : ax + by + cz + d = 0$, alors $\vec{n}(a, b, c)$ est un vecteur normal.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Plan passant par un point donne</div>
+                                <p>Le plan passant par $A(x_A, y_A, z_A)$ et de vecteur normal $\vec{n}(a, b, c)$ a pour equation :</p>
+                                <div class="math-block">
+                                    $$a(x-x_A) + b(y-y_A) + c(z-z_A) = 0$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Distance d'un point a un plan</div>
+                                <p>La distance du point $M(x_0, y_0, z_0)$ au plan $\mathcal{P} : ax + by + cz + d = 0$ est :</p>
+                                <div class="math-block">
+                                    $$d(M, \mathcal{P}) = \frac{|ax_0 + by_0 + cz_0 + d|}{\sqrt{a^2+b^2+c^2}}$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Plan passant par $A(1, 0, 2)$ et de vecteur normal $\vec{n}\begin{pmatrix} 2 \\ 3 \\ -1 \end{pmatrix}$ :</p>
+                                <div class="math-block">
+                                    $$2(x-1) + 3(y-0) - 1(z-2) = 0$$                                     $$2x + 3y - z = 0$$                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Positions relatives -->
+                    <div id="tab-positions" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-cyan-400">Positions relatives</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Positions relatives de deux droites</div>
+                                <p>Soit $(d_1)$ et $(d_2)$ deux droites de vecteurs directeurs $\vec{u_1}$ et $\vec{u_2}$ :</p>
+                                <ul class="mt-3 space-y-2">
+                                    <li><strong>Paralleles :</strong> $\vec{u_1}$ et $\vec{u_2}$ colineaires</li>
+                                    <li><strong>Secantes :</strong> coplanaires avec un unique point d'intersection</li>
+                                    <li><strong>Non coplanaires :</strong> aucun point commun (dans l'espace uniquement)</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Positions relatives d'une droite et d'un plan</div>
+                                <p>Soit $(d)$ de vecteur directeur $\vec{u}$ et $(\mathcal{P})$ de vecteur normal $\vec{n}$ :</p>
+                                <ul class="mt-3 space-y-2">
+                                    <li><strong>Parallele :</strong> $\vec{u} \cdot \vec{n} = 0$ (vecteur directeur orthogonal au vecteur normal)</li>
+                                    <li><strong>Orthogonale :</strong> $\vec{u}$ et $\vec{n}$ colineaires</li>
+                                    <li><strong>Secante :</strong> un unique point d'intersection</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Positions relatives de deux plans</div>
+                                <p>Soit $(\mathcal{P_1}) : a_1x + b_1y + c_1z + d_1 = 0$ et $(\mathcal{P_2}) : a_2x + b_2y + c_2z + d_2 = 0$ de vecteurs normaux $\vec{n_1}$ et $\vec{n_2}$ :</p>
+                                <ul class="mt-3 space-y-2">
+                                    <li><strong>Paralleles :</strong> $\vec{n_1}$ et $\vec{n_2}$ colineaires (strictement ou confondus)</li>
+                                    <li><strong>Secants :</strong> intersection = une droite</li>
+                                </ul>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Soit $(d) : \begin{cases} x = 1+t \\ y = 2-t \\ z = 3+2t \end{cases}$ et $(\mathcal{P}) : x + y - z + 1 = 0$</p>
+                                <p class="mt-2">Vecteur directeur : $\vec{u}(1, -1, 2)$, vecteur normal : $\vec{n}(1, 1, -1)$</p>
+                                <p class="mt-2">$\vec{u} \cdot \vec{n} = 1 \times 1 + (-1) \times 1 + 2 \times (-1) = 1 - 1 - 2 = -2 \neq 0$</p>
+                                <p class="mt-2">Donc $(d)$ et $(\mathcal{P})$ sont secants.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Demonstrations -->
+        <section id="demonstrations" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Demonstrations</h2>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-cyan-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Expression du produit scalaire en base orthonormee</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>Soit $\vec{u}(x, y, z)$ et $\vec{v}(x', y', z')$ dans une base orthonormee $(\vec{i}, \vec{j}, \vec{k})$.</p>
+                                    <p class="mt-3">On a $\vec{u} = x\vec{i} + y\vec{j} + z\vec{k}$ et $\vec{v} = x'\vec{i} + y'\vec{j} + z'\vec{k}$.</p>
+                                    <div class="math-block">
+                                        $$\vec{u} \cdot \vec{v} = (x\vec{i} + y\vec{j} + z\vec{k}) \cdot (x'\vec{i} + y'\vec{j} + z'\vec{k})$$                                     </div>
+                                    <p class="mt-3">Par bilinearite :</p>
+                                    <div class="math-block">
+                                        $$= xx'(\vec{i}\cdot\vec{i}) + xy'(\vec{i}\cdot\vec{j}) + xz'(\vec{i}\cdot\vec{k}) + ...$$                                     </div>
+                                    <p class="mt-3">Or la base est orthonormee : $\vec{i}\cdot\vec{i} = \vec{j}\cdot\vec{j} = \vec{k}\cdot\vec{k} = 1$ et $\vec{i}\cdot\vec{j} = \vec{i}\cdot\vec{k} = \vec{j}\cdot\vec{k} = 0$.</p>
+                                    <div class="math-block">
+                                        $$\vec{u} \cdot \vec{v} = xx' + yy' + zz'$$                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-cyan-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Distance d'un point a un plan</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>Soit $\mathcal{P} : ax + by + cz + d = 0$ de vecteur normal $\vec{n}(a, b, c)$ et $M(x_0, y_0, z_0)$.</p>
+                                    <p class="mt-3">Soit $H$ le projete orthogonal de $M$ sur $\mathcal{P}$. Alors $\overrightarrow{HM}$ est colineaire a $\vec{n}$.</p>
+                                    <p class="mt-3">Il existe $k$ tel que $\overrightarrow{HM} = k\vec{n}$, donc $H(x_0 - ka, y_0 - kb, z_0 - kc)$.</p>
+                                    <p class="mt-3">Comme $H \in \mathcal{P}$ :</p>
+                                    <div class="math-block">
+                                        $$a(x_0 - ka) + b(y_0 - kb) + c(z_0 - kc) + d = 0$$                                         $$ax_0 + by_0 + cz_0 + d = k(a^2 + b^2 + c^2)$$                                     </div>
+                                    <p class="mt-3">Donc :</p>
+                                    <div class="math-block">
+                                        $$k = \frac{ax_0 + by_0 + cz_0 + d}{a^2+b^2+c^2}$$                                         $$MH = |k| \cdot \|\vec{n}\| = \frac{|ax_0 + by_0 + cz_0 + d|}{\sqrt{a^2+b^2+c^2}}$$                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-cyan-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Condition d'orthogonalite droite-plan</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>Une droite $(d)$ est orthogonale a un plan $\mathcal{P}$ si et seulement si son vecteur directeur $\vec{u}$ est colineaire au vecteur normal $\vec{n}$ de $\mathcal{P}$.</p>
+                                    <p class="mt-4"><strong>Sens direct :</strong> Si $(d) \perp \mathcal{P}$, alors $(d)$ est orthogonale a toute droite de $\mathcal{P}$. Donc $\vec{u}$ est orthogonal a tout vecteur directeur d'une droite de $\mathcal{P}$, ce qui signifie que $\vec{u}$ est normal a $\mathcal{P}$, donc colineaire a $\vec{n}$.</p>
+                                    <p class="mt-4"><strong>Sens reciproque :</strong> Si $\vec{u}$ est colineaire a $\vec{n}$, alors $\vec{u}$ est normal a $\mathcal{P}$, donc orthogonal a toute direction de $\mathcal{P}$, donc $(d) \perp \mathcal{P}$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Algorithmes -->
+        <section id="algorithmes" class="py-16 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">Algorithmes</h2>
+                    <p class="text-center text-gray-400 mb-8">Code Python executable, modifiable et telechargeable</p>
+
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="text-sm text-gray-400">Statut Python :</span>
+                        <span id="py-status" class="px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400">Chargement...</span>
+                    </div>
+
+                    <!-- Algorithme 1 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">1. Operations sur les vecteurs</h3>
+                        <p class="text-gray-400 mb-4">Somme, produit par un reel, norme et produit scalaire.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code1" class="code-editor w-full p-4" rows="24">class Vecteur:
+    """Classe pour manipuler des vecteurs de l'espace"""
+    
+    def __init__(self, x, y, z):
+        self.x = x
+        self.y = y
+        self.z = z
+    
+    def __repr__(self):
+        return f"({self.x}, {self.y}, {self.z})"
+    
+    def __add__(self, other):
+        """Somme de deux vecteurs"""
+        return Vecteur(self.x + other.x, 
+                       self.y + other.y, 
+                       self.z + other.z)
+    
+    def __mul__(self, scalaire):
+        """Produit par un scalaire"""
+        return Vecteur(self.x * scalaire,
+                       self.y * scalaire,
+                       self.z * scalaire)
+    
+    def __rmul__(self, scalaire):
+        return self.__mul__(scalaire)
+    
+    def norme(self):
+        """Norme du vecteur"""
+        return (self.x**2 + self.y**2 + self.z**2)**0.5
+    
+    def produit_scalaire(self, other):
+        """Produit scalaire avec un autre vecteur"""
+        return self.x * other.x + self.y * other.y + self.z * other.z
+    
+    def est_orthogonal(self, other):
+        """Test d'orthogonalite"""
+        return self.produit_scalaire(other) == 0
+    
+    def est_colineaire(self, other):
+        """Test de colinearite (approximatif)"""
+        if self.x == 0 and other.x == 0:
+            if self.y == 0 and other.y == 0:
+                return True
+            if self.y == 0 or other.y == 0:
+                return False
+            k = other.y / self.y
+            return abs(other.z - k * self.z) < 1e-10
+        if self.x == 0 or other.x == 0:
+            return False
+        k = other.x / self.x
+        return (abs(other.y - k * self.y) < 1e-10 and 
+                abs(other.z - k * self.z) < 1e-10)
+
+# Tests
+u = Vecteur(1, 2, -1)
+v = Vecteur(3, -1, 4)
+w = Vecteur(2, 4, -2)
+
+print("=" * 50)
+print("OPERATIONS SUR LES VECTEURS")
+print("=" * 50)
+
+print(f"\nVecteur u = {u}")
+print(f"Vecteur v = {v}")
+print(f"Vecteur w = {w}")
+
+print(f"\nSomme u + v = {u + v}")
+print(f"Produit 3*u = {3 * u}")
+
+print(f"\nNorme de u = {u.norme():.4f}")
+print(f"Produit scalaire u.v = {u.produit_scalaire(v)}")
+
+print(f"\nu et v orthogonaux ? {u.est_orthogonal(v)}")
+print(f"u et w colineaires ? {u.est_colineaire(w)}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code1', 'output1')" class="btn-primary">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Executer
+                                </span>
+                            </button>
+                            <button onclick="downloadCode('code1', 'vecteurs.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code1')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output1" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 2 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">2. Droites et reperes parametriques</h3>
+                        <p class="text-gray-400 mb-4">Representation parametrique et intersection de droites.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code2" class="code-editor w-full p-4" rows="28">class Point:
+    def __init__(self, x, y, z):
+        self.x, self.y, self.z = x, y, z
+    def __repr__(self):
+        return f"({self.x}, {self.y}, {self.z})"
+
+class Droite:
+    """Droite definie par un point et un vecteur directeur"""
+    
+    def __init__(self, point, vecteur):
+        self.A = point  # point passant par la droite
+        self.u = vecteur  # vecteur directeur
+    
+    def representation_parametrique(self):
+        """Affiche la representation parametrique"""
+        print(f"x = {self.A.x} + {self.u.x}*t")
+        print(f"y = {self.A.y} + {self.u.y}*t")
+        print(f"z = {self.A.z} + {self.u.z}*t")
+    
+    def point_avec_parametre(self, t):
+        """Retourne le point M(t) de la droite"""
+        return Point(self.A.x + self.u.x * t,
+                     self.A.y + self.u.y * t,
+                     self.A.z + self.u.z * t)
+    
+    def contient_point(self, P, tolerance=1e-9):
+        """Teste si un point appartient a la droite"""
+        # Resolution du systeme : t existe-t-il ?
+        # (P.x - A.x) / u.x = (P.y - A.y) / u.y = (P.z - A.z) / u.z
+        t_values = []
+        for coord_A, coord_P, coord_u in [(self.A.x, P.x, self.u.x),
+                                           (self.A.y, P.y, self.u.y),
+                                           (self.A.z, P.z, self.u.z)]:
+            if abs(coord_u) < tolerance:
+                if abs(coord_P - coord_A) > tolerance:
+                    return False
+            else:
+                t_values.append((coord_P - coord_A) / coord_u)
+        
+        if len(t_values) <= 1:
+            return True
+        return all(abs(t - t_values[0]) < tolerance for t in t_values)
+
+# Tests
+A = Point(1, 2, -1)
+u = Vecteur(2, -1, 3)
+d1 = Droite(A, u)
+
+print("=" * 50)
+print("DROITES ET REPRESENTATION PARAMETRIQUE")
+print("=" * 50)
+
+print(f"\nDroite (d1) passant par A{A} de vecteur directeur u{u}")
+print("\nRepresentation parametrique :")
+d1.representation_parametrique()
+
+print("\nPoints de la droite pour differentes valeurs de t :")
+for t in [-1, 0, 1, 2]:
+    M = d1.point_avec_parametre(t)
+    print(f"  t = {t} : M{M}")
+
+# Test d'appartenance
+P1 = Point(3, 1, 2)   # t = 1
+P2 = Point(5, 0, 5)   # t = 2
+P3 = Point(1, 1, 0)   # n'appartient pas
+
+print(f"\nAppartenance a (d1) :")
+print(f"  P1{P1} appartient ? {d1.contient_point(P1)}")
+print(f"  P2{P2} appartient ? {d1.contient_point(P2)}")
+print(f"  P3{P3} appartient ? {d1.contient_point(P3)}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code2', 'output2')" class="btn-primary">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Executer
+                                </span>
+                            </button>
+                            <button onclick="downloadCode('code2', 'droites.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code2')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output2" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 3 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">3. Plans et equations cartesiennes</h3>
+                        <p class="text-gray-400 mb-4">Equation de plan, distance point-plan, intersection.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code3" class="code-editor w-full p-4" rows="30">import math
+
+class Plan:
+    """Plan defini par l'equation ax + by + cz + d = 0"""
+    
+    def __init__(self, a, b, c, d):
+        self.a, self.b, self.c, self.d = a, b, c, d
+        self.norme_normale = math.sqrt(a**2 + b**2 + c**2)
+    
+    def __repr__(self):
+        def terme(coef, var):
+            if coef == 0: return ""
+            if coef == 1: return f" + {var}"
+            if coef == -1: return f" - {var}"
+            if coef > 0: return f" + {coef}{var}"
+            return f" - {abs(coef)}{var}"
+        
+        eq = f"{self.a}x{terme(self.b, 'y')}{terme(self.c, 'z')}{terme(self.d, '')}"
+        return eq + " = 0"
+    
+    def vecteur_normal(self):
+        return Vecteur(self.a, self.b, self.c)
+    
+    def contient_point(self, P):
+        """Teste si P appartient au plan"""
+        return abs(self.a * P.x + self.b * P.y + self.c * P.z + self.d) < 1e-9
+    
+    def distance_point(self, P):
+        """Distance du point P au plan"""
+        numerateur = abs(self.a * P.x + self.b * P.y + self.c * P.z + self.d)
+        return numerateur / self.norme_normale
+    
+    def est_parallele_a(self, droite):
+        """Teste si le plan est parallele a la droite"""
+        # Le plan est parallele a la droite si le vecteur directeur
+        # est orthogonal au vecteur normal du plan
+        n = self.vecteur_normal()
+        return n.produit_scalaire(droite.u) == 0
+
+def plan_par_point_et_normale(P, n):
+    """Cree un plan passant par P de vecteur normal n"""
+    d = -(n.x * P.x + n.y * P.y + n.z * P.z)
+    return Plan(n.x, n.y, n.z, d)
+
+# Tests
+print("=" * 50)
+print("PLANS ET EQUATIONS CARTESIENNES")
+print("=" * 50)
+
+# Plan : 2x - y + 3z - 4 = 0
+P1 = Plan(2, -1, 3, -4)
+print(f"\nPlan P1 : {P1}")
+print(f"Vecteur normal : {P1.vecteur_normal()}")
+
+# Test d'appartenance
+A = Point(1, -2, 0)  # 2(1) - (-2) + 3(0) - 4 = 2 + 2 - 4 = 0
+B = Point(0, 0, 2)   # 2(0) - 0 + 3(2) - 4 = 6 - 4 = 2 != 0
+
+print(f"\nAppartenance :")
+print(f"  A{A} appartient a P1 ? {P1.contient_point(A)}")
+print(f"  B{B} appartient a P1 ? {P1.contient_point(B)}")
+print(f"  Distance de B a P1 : {P1.distance_point(B):.4f}")
+
+# Plan passant par un point
+C = Point(1, 1, 1)
+n = Vecteur(1, 2, -1)
+P2 = plan_par_point_et_normale(C, n)
+print(f"\nPlan P2 passant par C{C} de normale n{n} :")
+print(f"  {P2}")
+
+# Test parallelisme plan-droite
+d1 = Droite(Point(0, 0, 0), Vecteur(1, 2, -1))  # dir = normale de P2
+d2 = Droite(Point(0, 0, 0), Vecteur(1, 0, 1))    # dir != normale de P2
+
+print(f"\nParallelisme avec P2 :")
+print(f"  Droite d1 (dir = normale) parallele ? {P2.est_parallele_a(d1)}")
+print(f"  Droite d2 parallele ? {P2.est_parallele_a(d2)}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code3', 'output3')" class="btn-primary">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Executer
+                                </span>
+                            </button>
+                            <button onclick="downloadCode('code3', 'plans.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code3')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output3" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 4 -->
+                    <div class="card p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">4. Intersection droite-plan</h3>
+                        <p class="text-gray-400 mb-4">Calcul du point d'intersection entre une droite et un plan.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code4" class="code-editor w-full p-4" rows="32">def intersection_droite_plan(droite, plan):
+    """
+    Calcule le point d'intersection entre une droite et un plan.
+    Retourne (point, 'secant') ou (None, 'parallele') ou (None, 'inclus')
+    """
+    # Droite : x = xA + a*t, y = yA + b*t, z = zA + c*t
+    # Plan : ax + by + cz + d = 0
+    # Substitution :
+    # a*(xA + a_d*t) + b*(yA + b_d*t) + c*(zA + c_d*t) + d = 0
+    
+    a_p, b_p, c_p, d_p = plan.a, plan.b, plan.c, plan.d
+    xA, yA, zA = droite.A.x, droite.A.y, droite.A.z
+    a_d, b_d, c_d = droite.u.x, droite.u.y, droite.u.z
+    
+    # Coefficient de t
+    coeff_t = a_p * a_d + b_p * b_d + c_p * c_d
+    
+    # Terme constant
+    constante = a_p * xA + b_p * yA + c_p * zA + d_p
+    
+    if abs(coeff_t) < 1e-10:
+        # Droite parallele au plan
+        if abs(constante) < 1e-10:
+            return None, "inclus"  # Droite dans le plan
+        else:
+            return None, "parallele"  # Strictement parallele
+    
+    # Calcul du parametre t
+    t = -constante / coeff_t
+    
+    # Point d'intersection
+    x_int = xA + a_d * t
+    y_int = yA + b_d * t
+    z_int = zA + c_d * t
+    
+    return Point(x_int, y_int, z_int), "secant"
+
+# Tests
+print("=" * 50)
+print("INTERSECTION DROITE-PLAN")
+print("=" * 50)
+
+# Plan : x + y + z - 3 = 0
+plan = Plan(1, 1, 1, -3)
+print(f"\nPlan : {plan}")
+
+# Droite 1 : secante
+d1 = Droite(Point(0, 0, 0), Vecteur(1, 1, 1))
+print(f"\nDroite d1 passant par (0,0,0), dir (1,1,1)")
+resultat, status = intersection_droite_plan(d1, plan)
+if resultat:
+    print(f"  Intersection : {resultat} (t=1, point (1,1,1))")
+    print(f"  Verification : 1+1+1-3 = 0 OK")
+
+# Droite 2 : parallele
+d2 = Droite(Point(0, 0, 0), Vecteur(1, -1, 0))
+print(f"\nDroite d2 passant par (0,0,0), dir (1,-1,0)")
+resultat, status = intersection_droite_plan(d2, plan)
+print(f"  Status : {status}")
+print(f"  Verification : normale(1,1,1) . dir(1,-1,0) = 0 (parallele)")
+
+# Droite 3 : incluse
+d3 = Droite(Point(1, 1, 1), Vecteur(1, -1, 0))
+print(f"\nDroite d3 passant par (1,1,1), dir (1,-1,0)")
+resultat, status = intersection_droite_plan(d3, plan)
+print(f"  Status : {status}")
+print(f"  Verification : le point (1,1,1) appartient au plan")
+
+# Droite 4 : autre secante
+d4 = Droite(Point(0, 1, 2), Vecteur(1, 0, 0))
+print(f"\nDroite d4 passant par (0,1,2), dir (1,0,0)")
+resultat, status = intersection_droite_plan(d4, plan)
+if resultat:
+    print(f"  Intersection : {resultat}")
+    print(f"  Verification : {resultat.x}+{resultat.y}+{resultat.z}-3 = {resultat.x + resultat.y + resultat.z - 3}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code4', 'output4')" class="btn-primary">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Executer
+                                </span>
+                            </button>
+                            <button onclick="downloadCode('code4', 'intersection.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code4')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output4" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- QCM -->
+        <section id="qcm" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">QCM avec chrono</h2>
+                    <p class="text-center text-gray-400 mb-8">Testez vos connaissances sur la geometrie dans l'espace</p>
+
+                    <div class="card p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-4">
+                                <span class="text-gray-400">Question</span>
+                                <span id="qcm-progress" class="font-display text-2xl font-bold text-cyan-400">1/10</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-12 h-12" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#1e2d45" stroke-width="8"/>
+                                    <circle id="timer-circle" class="timer-ring" cx="50" cy="50" r="45" fill="none" stroke-width="8" 
+                                            stroke-dasharray="283" stroke-dashoffset="0"/>
+                                </svg>
+                                <span id="timer-text" class="font-display text-2xl font-bold">60</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-bar mb-8">
+                            <div id="qcm-bar" class="progress-fill" style="width: 10%"></div>
+                        </div>
+
+                        <div id="qcm-question" class="mb-6">
+                            <p class="text-xl font-semibold mb-6">Chargement des questions...</p>
+                        </div>
+
+                        <div id="qcm-options" class="space-y-3 mb-6"></div>
+
+                        <div id="qcm-feedback" class="hidden mb-6 p-4 rounded-lg"></div>
+
+                        <div id="qcm-controls" class="flex flex-wrap gap-4">
+                            <button id="qcm-validate" onclick="validateAnswer()" class="btn-primary" disabled>Valider la reponse</button>
+                            <button id="qcm-next" onclick="nextQuestion()" class="btn-secondary hidden">Question suivante</button>
+                        </div>
+
+                        <div id="qcm-results" class="hidden text-center">
+                            <h3 class="font-display text-3xl font-bold mb-4">Resultats</h3>
+                            <p id="qcm-score" class="text-2xl mb-4"></p>
+                            <div id="qcm-details" class="text-left mb-6"></div>
+                            <button onclick="restartQCM()" class="btn-primary">Recommencer le QCM</button>
+                        </div>
+
+                        <div id="qcm-start" class="text-center">
+                            <p class="text-gray-400 mb-4">10 questions - 60 secondes par question</p>
+                            <button onclick="startQCM()" class="btn-primary">Commencer le QCM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Contact -->
+        <section id="contact" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contact</h2>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">📋 Formulaire de retour</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=1e5c3a&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Formulaire">
+                                    <span class="contact-card-link">Google Forms ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Avis, erreur signalée ou question</p>
+                        </div>
+
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">👨‍👩‍👧 Parents — 15 min</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=9e3019&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+                                    <span class="contact-card-link">Calendly ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Présentation de l'outil & suivi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-gray-500 text-sm">Application pedagogique - Niveau Terminale - Specialite Mathematiques</p>
+            <p class="text-gray-600 text-xs mt-2">Conforme au programme officiel 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== INITIALIZATION =====
+        let pyodide = null;
+        let currentQuestion = 0;
+        let score = 0;
+        let timer = null;
+        let timeLeft = 60;
+        let selectedAnswer = null;
+        let answered = false;
+        const defaultCodes = {};
+
+        // QCM Questions
+        const qcmQuestions = [
+            {
+                question: "Dans un repere orthonorme, quelles sont les coordonnees de $\\overrightarrow{AB}$ si $A(1,2,3)$ et $B(4,0,1)$ ?",
+                options: ["$(3, -2, -2)$", "$(5, 2, 4)$", "$(3, 2, 2)$", "$(-3, 2, 2)$"],
+                correct: 0,
+                explanation: "$\\overrightarrow{AB} = (x_B-x_A, y_B-y_A, z_B-z_A) = (4-1, 0-2, 1-3) = (3, -2, -2)$."
+            },
+            {
+                question: "Quel est le produit scalaire de $\\vec{u}(1, 2, -1)$ et $\\vec{v}(3, 0, 2)$ ?",
+                options: ["$1$", "$3$", "$5$", "$-1$"],
+                correct: 0,
+                explanation: "$\\vec{u} \\cdot \\vec{v} = 1 \\times 3 + 2 \\times 0 + (-1) \\times 2 = 3 + 0 - 2 = 1$."
+            },
+            {
+                question: "Deux vecteurs sont orthogonaux si et seulement si :",
+                options: ["Leur produit scalaire vaut 1", "Leur produit scalaire vaut 0", "Ils sont colineaires", "Ils ont meme norme"],
+                correct: 1,
+                explanation: "Par definition, $\\vec{u} \\perp \\vec{v} \\iff \\vec{u} \\cdot \\vec{v} = 0$."
+            },
+            {
+                question: "Quelle est la norme de $\\vec{u}(2, -1, 2)$ ?",
+                options: ["$\\sqrt{3}$", "$3$", "$\\sqrt{9}$", "$5$"],
+                correct: 2,
+                explanation: "$\\|\\vec{u}\\| = \\sqrt{2^2 + (-1)^2 + 2^2} = \\sqrt{4+1+4} = \\sqrt{9} = 3$."
+            },
+            {
+                question: "La representation parametrique d'une droite passant par $A(1,0,2)$ de vecteur directeur $\\vec{u}(2,1,-1)$ est :",
+                options: ["$x=2t, y=t, z=-t$", "$x=1+2t, y=t, z=2-t$", "$x=1+2t, y=0+t, z=2-t$", "$x=2+t, y=1, z=-1+2t$"],
+                correct: 2,
+                explanation: "Une droite passant par $A(x_A,y_A,z_A)$ de vecteur directeur $(a,b,c)$ a pour equation : $x=x_A+at, y=y_A+bt, z=z_A+ct$."
+            },
+            {
+                question: "Un plan a pour equation $2x - y + 3z - 5 = 0$. Quel est son vecteur normal ?",
+                options: ["$(2, -1, 3)$", "$(2, 1, 3)$", "$(-5, 2, -1)$", "$(x, y, z)$"],
+                correct: 0,
+                explanation: "Pour un plan $ax + by + cz + d = 0$, le vecteur normal est $\\vec{n}(a, b, c)$."
+            },
+            {
+                question: "La distance du point $M(1, 1, 1)$ au plan $x + y + z = 0$ est :",
+                options: ["$\\sqrt{3}$", "$\\frac{\\sqrt{3}}{3}$", "$\\frac{3}{\\sqrt{3}}$", "$1$"],
+                correct: 1,
+                explanation: "$d(M, \\mathcal{P}) = \\frac{|1+1+1|}{\\sqrt{1+1+1}} = \\frac{3}{\\sqrt{3}} = \\frac{\\sqrt{3}}{3}$."
+            },
+            {
+                question: "Une droite est parallele a un plan si :",
+                options: ["Son vecteur directeur est colineaire au vecteur normal", "Son vecteur directeur est orthogonal au vecteur normal", "Elle coupe le plan", "Son vecteur directeur a une norme nulle"],
+                correct: 1,
+                explanation: "Une droite est parallele a un plan si son vecteur directeur est orthogonal au vecteur normal du plan, c'est-a-dire $\\vec{u} \\cdot \\vec{n} = 0$."
+            },
+            {
+                question: "Si deux plans sont paralleles, leurs vecteurs normaux sont :",
+                options: ["Orthogonaux", "Colineaires", "Egaux", "Quelconques"],
+                correct: 1,
+                explanation: "Deux plans sont paralleles si et seulement si leurs vecteurs normaux sont colineaires (memes directions de normales)."
+            },
+            {
+                question: "Les points $A(0,0,0)$, $B(1,0,0)$ et $C(0,1,0)$ definissent un plan d'equation :",
+                options: ["$z = 0$", "$x + y + z = 0$", "$x = 0$", "$y = 0$"],
+                correct: 0,
+                explanation: "Les trois points ont tous $z = 0$, donc ils appartiennent au plan $z = 0$. Ce plan est le plan $(xOy)$."
+            }
+        ];
+
+        // ===== PYODIDE =====
+        async function initPyodide() {
+            const statusEl = document.getElementById('py-status');
+            try {
+                statusEl.textContent = 'Chargement...';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400';
+                pyodide = await loadPyodide();
+                statusEl.textContent = 'Pret';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-cyan-900/50 text-cyan-400';
+            } catch (error) {
+                statusEl.textContent = 'Erreur';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-red-900/50 text-red-400';
+            }
+        }
+
+        async function runCode(inputId, outputId) {
+            if (!pyodide) {
+                document.getElementById(outputId).textContent = 'Python en cours de chargement...';
+                return;
+            }
+            const code = document.getElementById(inputId).value;
+            const outputEl = document.getElementById(outputId);
+            outputEl.textContent = 'Execution...';
+            try {
+                pyodide.runPython(`import sys; from io import StringIO; sys.stdout = StringIO()`);
+                await pyodide.runPythonAsync(code);
+                const stdout = pyodide.runPython('sys.stdout.getvalue()');
+                outputEl.textContent = stdout || 'Execution terminee.';
+            } catch (error) {
+                outputEl.textContent = 'Erreur:\n' + error.message;
+            }
+        }
+
+        function downloadCode(inputId, filename) {
+            const code = document.getElementById(inputId).value;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetCode(inputId) {
+            if (defaultCodes[inputId]) {
+                document.getElementById(inputId).value = defaultCodes[inputId];
+            }
+        }
+
+        // ===== TABS =====
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(document.getElementById('tab-' + btn.dataset.tab), {
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                    });
+                }
+            });
+        });
+
+        // ===== ACCORDION =====
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.accordion-icon');
+            content.classList.toggle('open');
+            icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+            if (content.classList.contains('open') && typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(content, {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+        }
+
+        // ===== QCM =====
+        function startQCM() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('qcm-start').classList.add('hidden');
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-controls').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= qcmQuestions.length) { showResults(); return; }
+            const q = qcmQuestions[currentQuestion];
+            answered = false;
+            selectedAnswer = null;
+            document.getElementById('qcm-progress').textContent = `${currentQuestion + 1}/${qcmQuestions.length}`;
+            document.getElementById('qcm-bar').style.width = `${((currentQuestion + 1) / qcmQuestions.length) * 100}%`;
+            document.getElementById('qcm-question').innerHTML = `<p class="text-xl font-semibold mb-6">${q.question}</p>`;
+            document.getElementById('qcm-options').innerHTML = q.options.map((opt, idx) => `
+                <button class="qcm-option w-full text-left" onclick="selectAnswer(${idx})">
+                    <span class="font-semibold mr-3">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                </button>
+            `).join('');
+            document.getElementById('qcm-validate').disabled = true;
+            document.getElementById('qcm-validate').classList.remove('hidden');
+            document.getElementById('qcm-next').classList.add('hidden');
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.getElementById('qcm-question'), {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+            startTimer();
+        }
+
+        function selectAnswer(idx) {
+            if (answered) return;
+            selectedAnswer = idx;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => opt.classList.toggle('selected', i === idx));
+            document.getElementById('qcm-validate').disabled = false;
+        }
+
+        function validateAnswer() {
+            if (answered || selectedAnswer === null) return;
+            answered = true;
+            clearInterval(timer);
+            const q = qcmQuestions[currentQuestion];
+            const isCorrect = selectedAnswer === q.correct;
+            if (isCorrect) score++;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => {
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === selectedAnswer && !isCorrect) opt.classList.add('incorrect');
+            });
+            const feedbackEl = document.getElementById('qcm-feedback');
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.className = `mb-6 p-4 rounded-lg ${isCorrect ? 'bg-emerald-900/30 border border-emerald-500' : 'bg-red-900/30 border border-red-500'}`;
+            feedbackEl.innerHTML = `<p class="font-semibold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${isCorrect ? 'Correct !' : 'Incorrect'}</p><p class="mt-2 text-gray-300">${q.explanation}</p>`;
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(feedbackEl, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+            document.getElementById('qcm-validate').classList.add('hidden');
+            document.getElementById('qcm-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() { currentQuestion++; showQuestion(); }
+
+        function startTimer() {
+            timeLeft = 60;
+            updateTimerDisplay();
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { clearInterval(timer); if (!answered) validateAnswer(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-text').textContent = timeLeft;
+            const circle = document.getElementById('timer-circle');
+            circle.style.strokeDashoffset = 283 * (1 - timeLeft / 60);
+            if (timeLeft <= 10) { circle.classList.add('danger'); circle.classList.remove('warning'); }
+            else if (timeLeft <= 20) { circle.classList.add('warning'); circle.classList.remove('danger'); }
+            else { circle.classList.remove('warning', 'danger'); }
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            document.getElementById('qcm-controls').classList.add('hidden');
+            document.getElementById('qcm-question').innerHTML = '';
+            document.getElementById('qcm-options').innerHTML = '';
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            document.getElementById('qcm-results').classList.remove('hidden');
+            const percentage = Math.round((score / qcmQuestions.length) * 100);
+            let comment = '', color = '';
+            if (percentage >= 80) { comment = 'Excellent ! Maitrise parfaite de la geometrie dans l\'espace.'; color = 'text-emerald-400'; }
+            else if (percentage >= 60) { comment = 'Bien ! Continuez a vous entrainer.'; color = 'text-yellow-400'; }
+            else { comment = 'A revoir. Revoyez les rappels de cours.'; color = 'text-red-400'; }
+            document.getElementById('qcm-score').innerHTML = `<span class="${color}">${score}/${qcmQuestions.length}</span> <span class="text-gray-400">(${percentage}%)</span><br><span class="text-lg">${comment}</span>`;
+            document.getElementById('qcm-details').innerHTML = `<p class="text-gray-400 mt-4">Repartition :</p><ul class="mt-2 space-y-1"><li class="text-emerald-400">Reponses correctes : ${score}</li><li class="text-red-400">Reponses incorrectes : ${qcmQuestions.length - score}</li></ul>`;
+        }
+
+        function restartQCM() {
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-start').classList.remove('hidden');
+            document.getElementById('qcm-progress').textContent = '1/10';
+            document.getElementById('qcm-bar').style.width = '10%';
+            document.getElementById('timer-text').textContent = '60';
+            document.getElementById('timer-circle').style.strokeDashoffset = 0;
+            document.getElementById('timer-circle').classList.remove('warning', 'danger');
+        }
+
+        // ===== MOBILE MENU =====
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+        });
+
+        // ===== SCROLL REVEAL =====
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ===== PARTICLES =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = (3 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = Math.random() > 0.5 ? 'var(--accent-primary)' : 'var(--accent-warm)';
+                particle.style.animationDelay = Math.random() * 25 + 's';
+                particle.style.animationDuration = (20 + Math.random() * 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ===== KATEX =====
+        function initKaTeX() {
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+        }
+
+        // ===== SAVE DEFAULT CODES =====
+        function saveDefaultCodes() {
+            ['code1', 'code2', 'code3', 'code4'].forEach(id => { defaultCodes[id] = document.getElementById(id).value; });
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initPyodide();
+            saveDefaultCodes();
+            setTimeout(initKaTeX, 500);
+        });
+    </script>
+</body>
+</html>
